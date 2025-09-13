@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game PLSV – Isi Titik Kosong</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --card:#111827ee;       /* gray-900 */
+      --muted:#64748b;        /* slate-500 */
+      --text:#e5e7eb;         /* gray-200 */
+      --accent:#22c55e;       /* green-500 */
+      --accent-2:#60a5fa;     /* blue-400 */
+      --danger:#ef4444;       /* red-500 */
+      --warn:#f59e0b;         /* amber-500 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 70% -10%,#1f2937,transparent), linear-gradient(#0b1225, var(--bg));
+      color:var(--text);
+    }
+    .container{max-width:980px;margin:32px auto;padding:16px}
+    .header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+    .title{font-size:clamp(22px,3.4vw,34px);font-weight:800;letter-spacing:.4px}
+    .subtitle{color:var(--muted);font-size:14px}
+    .card{background:var(--card);border:1px solid #1f2937;border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .spacer{height:10px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    select, input[type="number"], input[type="text"]{
+      background:#0b1220;border:1px solid #243043;color:var(--text);padding:10px 12px;border-radius:12px;outline:none;min-width:86px;
+      transition:.15s border-color, .15s transform;
+    }
+    input:focus, select:focus{border-color:var(--accent-2)}
+    .btn{cursor:pointer;background:linear-gradient(135deg,#2563eb,#22c55e);border:none;color:white;padding:10px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 16px rgba(34,197,94,.25);transition:.15s transform}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{background:#0b1220;border:1px solid #243043;box-shadow:none}
+    .pill{background:#0b1220;border:1px solid #243043;border-radius:999px;padding:8px 12px;color:#cbd5e1;font-size:13px}
+    .eqn{font-size:clamp(20px,2.5vw,26px);font-weight:800;letter-spacing:.4px}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid #1f2937;background:#0b1220}
+    .hint{color:#cbd5e1;font-size:13px}
+    .good{border-color:#1f7a3a !important; box-shadow:0 0 0 2px rgba(34,197,94,.15)}
+    .bad{border-color:var(--danger) !important; box-shadow:0 0 0 2px rgba(239,68,68,.15)}
+    .muted{color:var(--muted)}
+    .flex-1{flex:1}
+    .grid{display:grid;gap:12px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width:720px){
+      .grid-3{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+    }
+    .footer{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+    .explain{background:#0b1220;border:1px dashed #334155;border-radius:14px;padding:12px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .kbd{background:#0b1220;border:1px solid #243043;border-radius:6px;padding:2px 6px;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="title">Game PLSV: Isi Titik Kosong</div>
+        <div class="subtitle">Selesaikan persamaan linear satu variabel berbentuk <span class="mono">ax + b = c</span> dengan mengisi langkah-langkahnya.</div>
+      </div>
+      <div class="badge" aria-live="polite">
+        ⭐ Skor: <span id="score">0</span>
+        <span class="muted">|</span>
+        🔥 Streak: <span id="streak">0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <label>
+          <span class="sr-only">Tingkat Kesulitan</span>
+          <select id="difficulty">
+            <option value="easy">Mudah</option>
+            <option value="medium">Sedang</option>
+            <option value="hard">Sulit</option>
+          </select>
+        </label>
+        <button class="btn" id="newBtn">Soal Baru</button>
+        <button class="btn secondary" id="resetBtn" title="Reset skor dan streak">Reset Skor</button>
+        <span class="pill">Rekor: <span id="best">0</span></span>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- Persamaan -->
+      <div class="row" style="justify-content:space-between">
+        <div class="eqn">Persamaan: <span id="equation" class="mono">—</span></div>
+        <div class="hint">Petunjuk: bentuk <span class="mono">ax + b = c</span></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- Langkah 0: Identifikasi a, b, c -->
+      <div class="grid grid-3">
+        <label class="row">
+          <span>Koefisien <span class="mono">a</span></span>
+          <input id="inA" type="number" inputmode="numeric" placeholder="a" />
+        </label>
+        <label class="row">
+          <span>Konstanta <span class="mono">b</span></span>
+          <input id="inB" type="number" inputmode="numeric" placeholder="b" />
+        </label>
+        <label class="row">
+          <span>Nilai ruas kanan <span class="mono">c</span></span>
+          <input id="inC" type="number" inputmode="numeric" placeholder="c" />
+        </label>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- Langkah 1: Pindah konstanta ke kanan (c - b) -->
+      <div class="explain">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <div><strong>Langkah 1:</strong> Kurangi atau tambahkan <span class="mono">b</span> ke kedua ruas.</div>
+          <div class="muted">Hasil: <span class="mono">a·x = c − b</span></div>
+        </div>
+        <div class="row" style="margin-top:8px;gap:8px">
+          <div class="mono">a·x =</div>
+          <input id="inRight" type="number" inputmode="numeric" placeholder="c − b" />
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- Langkah 2: Bagi kedua ruas dengan a -->
+      <div class="explain">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <div><strong>Langkah 2:</strong> Bagi kedua ruas dengan <span class="mono">a</span>.</div>
+          <div class="muted">Hasil: <span class="mono">x = (c − b) / a</span></div>
+        </div>
+        <div class="row" style="margin-top:8px;gap:8px">
+          <div class="mono">x =</div>
+          <input id="inX" type="number" inputmode="numeric" placeholder="nilai x" />
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="row" style="gap:10px">
+          <button class="btn" id="checkBtn">Cek Jawaban</button>
+          <button class="btn secondary" id="showSol">Lihat Pembahasan</button>
+        </div>
+        <div class="muted">Tekan <span class="kbd">Enter</span> saat mengisi untuk cek cepat.</div>
+      </div>
+
+      <div id="feedback" style="margin-top:12px" aria-live="polite"></div>
+
+      <details id="solution" style="margin-top:10px">
+        <summary><strong>Pembahasan</strong></summary>
+        <div id="solutionBody" class="mono" style="margin-top:8px;white-space:pre-wrap"></div>
+      </details>
+    </div>
+
+    <p class="muted" style="margin-top:14px">Mode ini khusus untuk soal yang <em>model matematikanya sudah diberikan</em> (bentuk <span class="mono">ax + b = c</span>). Untuk mode soal cerita, kamu bisa minta saya tambahkan nanti 😉</p>
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+
+    const state = {
+      a: 0, b: 0, c: 0,
+      targetRight: 0, x: 0,
+      score: 0, streak: 0, best: 0
+    };
+
+    function randInt(min, max){
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function newProblem(){
+      const diff = $("difficulty").value;
+      let a, b, x;
+      if(diff === 'easy'){
+        a = randInt(2, 9);
+        b = randInt(-10, 10);
+        x = randInt(1, 10);
+      } else if(diff === 'medium'){
+        a = randInt(2, 12);
+        b = randInt(-15, 15);
+        x = randInt(-12, 12);
+        if(x === 0) x = 6; // avoid 0 for a bit of practice
+      } else {
+        a = randInt(2, 15);
+        b = randInt(-25, 25);
+        x = randInt(-20, 20);
+        if(x === 0) x = 7;
+      }
+      const c = a * x + b;
+
+      state.a = a; state.b = b; state.c = c; state.x = x;
+      state.targetRight = c - b; // (c - b)
+
+      $("equation").textContent = `${a}x ${b<0?'-':'+'} ${Math.abs(b)} = ${c}`;
+
+      ["inA","inB","inC","inRight","inX"].forEach(id=>{ const el=$(id); el.value=''; el.classList.remove('good','bad'); });
+      $("feedback").textContent = '';
+      $("solution").open = false;
+      $("solutionBody").textContent = buildSolutionText();
+
+      $("inA").focus();
+    }
+
+    function buildSolutionText(){
+      const {a,b,c} = state;
+      const step1Right = c - b;
+      const signB = b < 0 ? `+ ${Math.abs(b)}` : `- ${b}`;
+      return [
+        `Diberikan: ${a}x ${b<0?'-':'+'} ${Math.abs(b)} = ${c}`,
+        `Langkah 1 (pindah konstanta):`,
+        `  ${a}x = ${c} ${signB}`,
+        `  ${a}x = ${step1Right}`,
+        `Langkah 2 (bagi a):`,
+        `  x = ${step1Right} / ${a}`,
+        `  x = ${state.x}`
+      ].join('\n');
+    }
+
+    function valInt(el){
+      if(el.value.trim()==='') return null;
+      const n = Number(el.value);
+      if(!Number.isFinite(n)) return null;
+      if(!Number.isInteger(n)) return null;
+      return n;
+    }
+
+    function checkOne(el, target){
+      const v = valInt(el);
+      if(v === null){ el.classList.remove('good','bad'); return false; }
+      const ok = (v === target);
+      el.classList.toggle('good', ok);
+      el.classList.toggle('bad', !ok);
+      return ok;
+    }
+
+    function checkAll(){
+      const okA = checkOne($("inA"), state.a);
+      const okB = checkOne($("inB"), state.b);
+      const okC = checkOne($("inC"), state.c);
+      const okR = checkOne($("inRight"), state.targetRight);
+      const okX = checkOne($("inX"), state.x);
+
+      const totalOK = okA && okB && okC && okR && okX;
+      if(totalOK){
+        state.score += 10; state.streak += 1;
+        if(state.score > state.best){ state.best = state.score; saveBest(state.best); }
+        renderScore();
+        $("feedback").innerHTML = `✅ Mantap! Semua jawaban benar. (+10 poin)`;
+        setTimeout(()=> newProblem(), 700);
+      } else {
+        state.score = Math.max(0, state.score - 2);
+        state.streak = 0;
+        renderScore();
+        $("feedback").innerHTML = `⚠️ Ada yang belum tepat. Coba cek lagi kolom yang berwarna merah. (-2 poin)`;
+      }
+    }
+
+    function renderScore(){
+      $("score").textContent = state.score;
+      $("streak").textContent = state.streak;
+      $("best").textContent = loadBest();
+    }
+
+    function saveBest(v){ try{ localStorage.setItem('plsv_best', String(v)); }catch(_){} }
+    function loadBest(){ try{ return Number(localStorage.getItem('plsv_best')) || 0; }catch(_){ return 0; } }
+
+    function resetScore(){
+      state.score = 0; state.streak = 0; renderScore();
+      $("feedback").textContent = 'Skor direset.';
+    }
+
+    function bindKeys(){
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          checkAll();
+        }
+      });
+    }
+
+    $("newBtn").addEventListener('click', newProblem);
+    $("resetBtn").addEventListener('click', resetScore);
+    $("checkBtn").addEventListener('click', checkAll);
+    $("showSol").addEventListener('click', ()=>{ $("solution").open = true; });
+    $("difficulty").addEventListener('change', newProblem);
+
+    // init
+    state.best = loadBest();
+    renderScore();
+    bindKeys();
+    newProblem();
+  </script>
+</body>
+</html>
